@@ -1,0 +1,83 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Snapchat Quiz</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f4f4;
+  padding: 20px;
+}
+.container {
+  max-width: 450px;
+  margin: 30px auto;
+  background: white;
+  padding: 25px;
+  border-radius: 15px;
+}
+h1 { text-align: center; }
+input, textarea, button {
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0;
+  box-sizing: border-box;
+}
+button {
+  background: #fffc00;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Snapchat Quiz 👻</h1>
+<p>Answer the questions below!</p>
+
+<form id="quizForm">
+<label>Your name</label>
+<input name="name" required placeholder="Enter your name">
+
+<label>Question 1</label>
+<textarea name="answer1" required placeholder="Your answer"></textarea>
+
+<label>Question 2</label>
+<textarea name="answer2" required placeholder="Your answer"></textarea>
+
+<label>Question 3</label>
+<textarea name="answer3" required placeholder="Your answer"></textarea>
+
+<button type="submit">Submit Answers</button>
+</form>
+<p id="message"></p>
+</div>
+
+<script>
+document.getElementById("quizForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+  const message = document.getElementById("message");
+  const answers = Object.fromEntries(new FormData(this));
+
+  try {
+    const response = await fetch("/api/submit", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(answers)
+    });
+
+    if (!response.ok) throw new Error("Submission failed");
+
+    message.textContent = "Your answers were submitted!";
+    this.reset();
+  } catch {
+    message.textContent = "Unable to submit. Please try again.";
+  }
+});
+</script>
+</body>
+</html>

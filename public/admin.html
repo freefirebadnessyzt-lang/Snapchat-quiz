@@ -1,0 +1,83 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz Admin</title>
+<style>
+body {
+  font-family: Arial;
+  background: #fff7cc;
+  padding: 20px;
+}
+.container {
+  background: white;
+  padding: 25px;
+  border-radius: 15px;
+  max-width: 450px;
+  margin: auto;
+}
+input, textarea {
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0;
+  box-sizing: border-box;
+}
+button {
+  padding: 14px;
+  width: 100%;
+  background: #fffc00;
+  border: none;
+  font-weight: bold;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>👻 Snapchat Quiz Admin</h2>
+
+<input type="password" id="password"
+placeholder="Admin password">
+
+<textarea id="questions" rows="10"
+placeholder="Enter one question per line"></textarea>
+
+<button onclick="saveQuestions()">Save Questions</button>
+
+<p id="message"></p>
+</div>
+
+<script>
+async function saveQuestions() {
+  const password = document.getElementById("password").value;
+
+  const questions = document.getElementById("questions")
+    .value.split("\n")
+    .map(q => q.trim())
+    .filter(q => q.length > 0);
+
+  const message = document.getElementById("message");
+
+  try {
+    const response = await fetch("/api/questions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Admin-Password": password
+      },
+      body: JSON.stringify({questions})
+    });
+
+    const result = await response.json();
+
+    message.textContent = response.ok
+      ? "Questions saved successfully!"
+      : "Error: " + (result.error || "Check your password");
+
+  } catch {
+    message.textContent = "Connection error.";
+  }
+}
+</script>
+</body>
+</html>
